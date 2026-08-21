@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Minesweeper Classic — by Phúc</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Arial,Helvetica,sans-serif}
+body{background:#11161d;color:#eef2f6;display:grid;place-items:center;overflow-x:hidden}
+button{font:inherit;-webkit-tap-highlight-color:transparent}
+#intro{position:fixed;inset:0;z-index:99;background:#06121f;display:flex;align-items:center;justify-content:center;
+font-family:"Courier New",monospace;transition:opacity .45s ease,visibility .45s ease}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.boot-window{width:min(520px,92vw);background:#c0c0c0;color:#111;border:3px solid #fff;border-right-color:#404040;border-bottom-color:#404040;
+box-shadow:10px 12px 0 #0008;animation:bootIn .45s steps(4,end)}
+.titlebar{height:30px;background:#000080;color:white;display:flex;align-items:center;padding:0 8px;font:bold 13px "MS Sans Serif",Arial,sans-serif;
+justify-content:space-between}
+.titlebar .buttons{display:flex;gap:4px}.titlebar b{display:block;width:15px;height:15px;background:#c0c0c0;color:#111;text-align:center;line-height:14px;border:2px solid #fff;border-right-color:#404040;border-bottom-color:#404040;font-size:11px}
+.boot-body{padding:22px 20px 18px;background:#bdbdbd}
+.boot-main{border:2px inset #aaa;background:#000;color:#b8ffb8;min-height:210px;padding:18px;box-shadow:inset 0 0 0 1px #333}
+.boot-logo{font-size:42px;line-height:1;text-align:center;margin:2px 0 14px;animation:blink 1s steps(2,end) infinite}
+.boot-name{text-align:center;color:#fff;font:bold 25px "Courier New",monospace;letter-spacing:1px;margin-bottom:14px}
+.terminal{font-size:12px;line-height:1.7;min-height:82px}.line{white-space:pre}
+.cursor{display:inline-block;width:8px;height:14px;background:#b8ffb8;vertical-align:-2px;animation:cursor .7s steps(2,end) infinite}
+.boot-progress{height:18px;background:#181818;border:2px inset #555;margin-top:13px;padding:2px}
+.boot-progress i{display:block;height:100%;width:0;background:#b8ffb8;animation:progress5 5s linear forwards}
+.boot-footer{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font:11px Arial,sans-serif;color:#333}
+.boot-footer span{font-family:"Courier New",monospace}
+#skip{position:fixed;left:11px;bottom:9px;background:transparent;border:0;color:#8fa0b2;font:10px Arial,sans-serif;cursor:pointer;text-decoration:underline;padding:2px 4px}
+#skip:hover{color:#fff}
+@keyframes progress5{to{width:100%}}
+@keyframes blink{50%{opacity:.25}} @keyframes cursor{50%{opacity:0}}
+@keyframes bootIn{from{transform:scale(.96);opacity:0}to{transform:none;opacity:1}}to{opacity:1;transform:none}}
+
+
+/* Windowless retro intro */
+#intro{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#000;
+font-family:"Courier New",monospace;color:#fff;overflow:hidden;transition:opacity .35s ease,visibility .35s ease}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+gap:16px;opacity:0;pointer-events:none;text-align:center}
+.scene.active{animation:sceneShow .85s steps(1,end) both}
+.scene0 .scene-icon{font-size:64px;color:#ddd;text-shadow:3px 3px #444}
+.scene-title{font:bold clamp(34px,8vw,76px) "Courier New",monospace;letter-spacing:4px;color:#ddd;text-shadow:3px 3px #555}
+.bomb{font-size:64px;image-rendering:pixelated;filter:grayscale(.2)}
+.scene-text{font-size:clamp(15px,3.7vw,22px);letter-spacing:.5px}
+.scene-text.large{font-size:clamp(18px,4vw,26px)}
+.scene-text.small{font-size:13px;color:#aaa}
+.retro-bar{width:min(290px,72vw);height:24px;border:3px solid #eee;background:#050505;padding:3px}
+.retro-bar i{display:block;height:100%;width:0;background:#183dff;animation:fill 1s linear .1s forwards}
+.retro-bar.wide{width:min(340px,78vw)}
+.retro-bar.wide i{animation-duration:.95s}
+.pixel-flag{font-size:62px}
+.credit{position:absolute;right:7vw;bottom:7vh;font-size:13px;color:#aaa}
+#skip{position:absolute;left:12px;bottom:12px;background:none;border:0;color:#999;
+font:12px "Courier New",monospace;cursor:pointer;padding:2px 4px;z-index:5}
+#skip:hover{color:#fff}
+@keyframes sceneShow{0%{opacity:0;transform:translateY(5px)}8%,86%{opacity:1;transform:none}100%{opacity:0}}
+@keyframes fill{to{width:100%}}
+#app{width:min(620px,96vw);padding:18px 0}
+.game{background:#bdbdbd;color:#111;border:4px solid #777;border-top-color:#fff;border-left-color:#fff;
+box-shadow:10px 14px 35px #0009;padding:11px}
+.header{border:3px solid #777;border-top-color:#333;border-left-color:#333;padding:8px;
+display:grid;grid-template-columns:1fr 52px 1fr;align-items:center;gap:8px}
+.counter{background:#111;color:#f33;font:bold 27px/1 "Courier New",monospace;padding:5px 6px;text-align:center;min-width:76px}
+.face{width:46px;height:40px;background:#c7c7c7;border:3px solid #fff;border-right-color:#666;border-bottom-color:#666;
+font-size:22px;cursor:pointer;justify-self:center}
+.face:active{border-color:#555;border-top-color:#888;border-left-color:#888}
+.actions{display:flex;justify-content:flex-end;gap:5px}
+.actions button{border:2px solid #fff;border-right-color:#666;border-bottom-color:#666;background:#c7c7c7;
+padding:6px 8px;font-size:12px;cursor:pointer}
+.actions button.active{background:#8f8f8f}
+.board-frame{margin-top:10px;border:4px solid #777;border-top-color:#333;border-left-color:#333;
+padding:5px;overflow:auto}
+#board{display:grid;grid-template-columns:repeat(10,minmax(24px,1fr));width:100%;aspect-ratio:1/1}
+.cell{min-width:0;min-height:0;background:#bdbdbd;border:3px solid #fff;border-right-color:#777;border-bottom-color:#777;
+display:grid;place-items:center;font-weight:900;font-size:clamp(14px,3.8vw,20px);user-select:none;cursor:pointer}
+.cell.open{border:1px solid #888;background:#c9c9c9;cursor:default}
+.cell.mine{background:#e45b5b}.cell.flag{font-size:clamp(14px,3.5vw,19px)}
+.n1{color:#00e}.n2{color:#080}.n3{color:#f00}.n4{color:#008}.n5{color:#800}.n6{color:#088}.n7{color:#000}.n8{color:#666}
+.help{text-align:center;color:#444;font-size:11px;margin:9px 2px 1px}
+.by{text-align:center;color:#68717a;font-size:10px;margin-top:8px}
+@media(max-width:430px){
+/* Retro 5-second intro */
+#intro{position:fixed;inset:0;z-index:99;display:grid;place-items:center;background:#000;
+font-family:"Courier New",monospace;transition:opacity .35s ease,visibility .35s ease}
+#intro.hide{opacity:0;visibility:hidden;pointer-events:none}
+.retro-window{position:relative;width:min(430px,92vw);height:min(300px,70vh);background:#080808;
+border:2px solid #cfcfcf;box-shadow:5px 6px 0 #555,0 0 0 1px #111;overflow:hidden}
+.titlebar{height:32px;background:linear-gradient(#263a9a,#08156e);color:#fff;display:flex;align-items:center;justify-content:space-between;
+font:bold 14px Arial;padding:0 7px;border-bottom:2px solid #ddd}
+.titlebar button{width:22px;height:21px;padding:0;border:2px solid #fff;border-right-color:#333;border-bottom-color:#333;
+background:#c7c7c7;color:#111;font:bold 16px/15px Arial;cursor:pointer}
+.intro-screen{position:absolute;left:0;right:0;top:32px;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+gap:15px;color:#eee;opacity:0;transform:scale(.98);pointer-events:none}
+.intro-screen.active{animation:retroScene 1s steps(1,end) both}
+.mono{font-size:15px}.big{font-size:17px}
+.pixel-icon{font-size:42px;filter:grayscale(1)}
+.pixel-title{font:bold 28px "Courier New",monospace;letter-spacing:2px;color:#ddd;text-shadow:2px 2px #555}
+.mini-mine{font-size:45px;filter:grayscale(.4)}
+.dots{color:#777}
+.bar{width:210px;height:22px;border:3px solid #eee;background:#050505;padding:3px}
+.bar i{display:block;width:0;height:100%;background:#152fff;animation:retroLoad 1.8s linear .1s forwards}
+.bar.long{width:250px}.bar.long i{animation-duration:1.7s}
+.flag-art{font-size:45px}
+.by-intro{position:absolute;right:15px;bottom:12px;font-size:12px;color:#aaa}
+#skip{position:absolute;left:7px;bottom:6px;background:transparent;border:0;color:#aaa;font:12px "Courier New",monospace;
+padding:2px 4px;cursor:pointer;z-index:4}
+#skip:hover{color:#fff}
+@keyframes retroScene{0%{opacity:0;transform:scale(.98)}10%,85%{opacity:1;transform:none}100%{opacity:0;transform:scale(1.01)}}
+@keyframes retroLoad{to{width:100%}}
+@media(max-width:430px){
+  .retro-window{height:260px}.titlebar{height:30px}.intro-screen{top:30px}.pixel-title{font-size:23px}.mono{font-size:13px}.big{font-size:15px}
+}
+
+#app{padding:9px 0}.game{padding:7px}.header{grid-template-columns:1fr 46px 1fr;padding:6px}.counter{font-size:23px;min-width:66px}
+.actions button{padding:6px 5px}.board-frame{padding:3px}.cell{border-width:2px}}
+</style>
+</head>
+<body>
+<section id="intro" aria-label="Minesweeper intro">
+  <div class="scene scene0 active">
+    <div class="scene-icon">▣</div>
+    <div class="scene-text">Booting Minesweeper...</div>
+  </div>
+  <div class="scene scene1">
+    <div class="scene-title">MINESWEEPER</div>
+    <div class="bomb">💣</div>
+    <div class="scene-text">Classic Edition</div>
+  </div>
+  <div class="scene scene2">
+    <div class="scene-text large">Initializing game...</div>
+    <div class="retro-bar"><i></i></div>
+  </div>
+  <div class="scene scene3">
+    <div class="scene-text large">Loading resources...</div>
+    <div class="retro-bar wide"><i></i></div>
+    <div class="scene-text small">Please wait</div>
+  </div>
+  <div class="scene scene4">
+    <div class="pixel-flag">🚩</div>
+    <div class="scene-text large">Good luck!</div>
+  </div>
+  <div class="scene scene5">
+    <div class="scene-text large">Starting game...</div>
+    <div class="credit">by Phúc</div>
+  </div>
+  <button id="skip" type="button">skip</button>
+</section>
+
+<main id="app">
+  <section class="game">
+    <div class="header">
+      <div class="counter" id="counter">010</div>
+      <button class="face" id="reset" aria-label="Chơi lại">🙂</button>
+      <div class="actions">
+        <button id="flagMode" title="Bật/tắt chế độ cắm cờ">🚩 Cờ</button>
+      </div>
+    </div>
+    <div class="board-frame"><div id="board"></div></div>
+    <div class="help">PC: click trái mở ô · click phải cắm cờ &nbsp;|&nbsp; Mobile: chạm mở · bật 🚩 Cờ để cắm</div>
+    <div class="by">by Phúc</div>
+  </section>
+</main>
+
+<script>
+const W=10,H=10,MINES=10;
+let cells=[],over=false,flags=0,flagMode=false;
+const board=document.getElementById('board'), counter=document.getElementById('counter');
+const face=document.getElementById('reset'), flagBtn=document.getElementById('flagMode');
+
+function start(){
+  cells=[];over=false;flags=0;face.textContent='🙂';board.innerHTML='';
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++)cells.push({x,y,mine:false,open:false,flag:false,n:0,el:null});
+  let placed=0;
+  while(placed<MINES){let i=Math.floor(Math.random()*cells.length);if(!cells[i].mine){cells[i].mine=true;placed++;}}
+  cells.forEach(c=>c.n=neighbors(c).filter(n=>n.mine).length);
+  cells.forEach(c=>{
+    const el=document.createElement('div');el.className='cell';c.el=el;
+    el.addEventListener('click',()=>tap(c));
+    el.addEventListener('contextmenu',e=>{e.preventDefault();toggleFlag(c)});
+    board.appendChild(el);
+  });
+  updateCounter();
+}
+function neighbors(c){
+  let a=[];
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
+    if(!dx&&!dy)continue;let x=c.x+dx,y=c.y+dy;
+    if(x>=0&&x<W&&y>=0&&y<H)a.push(cells[y*W+x]);
+  }return a;
+}
+function tap(c){
+  if(over||c.open)return;
+  if(flagMode){toggleFlag(c);return}
+  if(c.flag)return;
+  if(c.mine){lose(c);return}
+  open(c);
+  checkWin();
+}
+function open(c){
+  if(c.open||c.flag)return;
+  c.open=true;c.el.classList.add('open');
+  if(c.n){c.el.textContent=c.n;c.el.classList.add('n'+c.n);return}
+  neighbors(c).forEach(n=>{if(!n.mine)open(n)});
+}
+function toggleFlag(c){
+  if(over||c.open)return;
+  c.flag=!c.flag;flags+=c.flag?1:-1;
+  c.el.textContent=c.flag?'🚩':'';c.el.classList.toggle('flag',c.flag);updateCounter();checkWin();
+}
+function updateCounter(){counter.textContent=String(Math.max(0,MINES-flags)).padStart(3,'0')}
+function lose(hit){
+  over=true;face.textContent='😵';
+  cells.forEach(c=>{if(c.mine){c.el.textContent='💣';c.el.classList.add('mine')}});
+  hit.el.textContent='💥';
+}
+function checkWin(){
+  if(over)return;
+  if(cells.filter(c=>!c.mine&&!c.open).length===0){
+    over=true;face.textContent='😎';
+    cells.forEach(c=>{if(c.mine&&!c.flag){c.flag=true;c.el.textContent='🚩'}});
+  }
+}
+flagBtn.onclick=()=>{flagMode=!flagMode;flagBtn.classList.toggle('active',flagMode)}
+reset.onclick=start;
+
+const intro=document.getElementById('intro');
+const scenes=[...document.querySelectorAll('.scene')];
+let introDone=false;
+function showScene(i){scenes.forEach((s,n)=>s.classList.toggle('active',n===i))}
+function closeIntro(){if(introDone)return;introDone=true;intro.classList.add('hide')}
+document.getElementById('skip').onclick=closeIntro;
+showScene(0);
+[1,2,3,4,5].forEach((n)=>setTimeout(()=>{if(!introDone)showScene(n)},n*850));
+setTimeout(closeIntro,5000);
+start();
+</script>
+</body>
+  </html>
